@@ -1,6 +1,7 @@
 module
 
 public import PerfectPermutationCodesS6.Defs
+public import Mathlib.Tactic
 
 @[expose] public section
 
@@ -135,10 +136,8 @@ theorem ball_equation {n : ℕ} {C : Finset (Equiv.Perm (Fin n))}
   let r (i : Fin (n - 1)) : Fin n := ⟨i.val + 1, by omega⟩
   have undo (x : Equiv.Perm (Fin n)) (i : Fin (n - 1)) :
       x * step i * step i = x := by
-    apply Equiv.ext
-    intro a
-    exact congrArg x (congrArg (fun p : Equiv.Perm (Fin n) => p a)
-      (Equiv.swap_swap (l i) (r i)))
+    ext a
+    exact congrArg x (Equiv.swap_swap (l i) (r i) a)
   have moved (i : Fin (n - 1)) : π * step i ≠ π := by
     intro he
     have ha : π (Equiv.swap (l i) (r i) (l i)) = π (l i) :=
@@ -154,8 +153,7 @@ theorem ball_equation {n : ℕ} {C : Finset (Equiv.Perm (Fin n))}
       rw [← hs]
       exact Equiv.swap_apply_left _ _
     by_cases h₁ : l i = l j
-    · have hv := congrArg (fun t : Fin n => t.val) h₁
-      exact Fin.ext hv
+    · exact Fin.ext (congrArg Fin.val h₁)
     by_cases h₂ : l i = r j
     · rw [h₂, Equiv.swap_apply_right] at ha
       have hx : i.val = j.val + 1 := congrArg Fin.val h₂
@@ -221,8 +219,7 @@ theorem liftPair_exists {n k : ℕ} (e : Fin n ≃ Fin k × Fin 2)
   let v (i : Fin k) := Equiv.ofBijective (F i)
     ⟨hir i, Finite.injective_iff_surjective.mp (hir i)⟩
   refine ⟨v, ?_⟩
-  apply Equiv.ext
-  intro x
+  ext x
   apply e.injective
   change e (e.symm ((e x).1, F (e x).1 (e x).2)) = e (g x)
   rw [e.apply_symm_apply]
@@ -376,40 +373,40 @@ theorem six_obstruction
   have o3 := h n3.2.2.2.2.1
   have o4 := h n4.2.2.2.2.1
   have o5 := h n5.2.2.2.2.1
-  have cert : 405 * (z 0 0 1 1 2 2 + z 0 0 2 2 1 1 +
-      z 1 1 2 2 0 0 + z 2 2 1 1 0 0) = 2160 := by
+  have cert : 15582 * (z 0 0 1 1 2 2 + z 0 0 2 2 1 1 +
+      z 1 1 2 2 0 0 + z 2 2 1 1 0 0) = 83104 := by
     linear_combination
-      104 * (a0.1 + a5.1 + o0.1 + o5.1) -
-      16 * (a1.1 + a4.1 + o1.1 + o4.1) -
-      (a2.1 + a3.1 + o2.1 + o3.1) +
-      5 * (b0.1 + b5.1 + n0.1 + n5.1) -
-      70 * (b1.1 + b4.1 + n1.1 + n4.1) +
-      35 * (b2.1 + b3.1 + n2.1 + n3.1) -
-      10 * (c0.1 + c5.1 + l0.1 + l5.1) -
-      25 * (c1.1 + c4.1 + l1.1 + l4.1) +
-      35 * (c2.1 + c3.1 + l2.1 + l3.1) -
-      (d0.1 + d5.1 + i0.1 + i5.1) +
-      29 * (d1.1 + d4.1 + i1.1 + i4.1) -
-      16 * (d2.1 + d3.1 + i2.1 + i3.1) -
-      22 * (e0.1 + e5.1) +
-      68 * (e1.1 + e4.1) -
-      52 * (e2.1 + e3.1) -
-      34 * (f0.1 + f5.1 + m0.1 + m5.1) +
-      71 * (f1.1 + f4.1 + m1.1 + m4.1) -
-      34 * (f2.1 + f3.1 + m2.1 + m3.1) +
-      26 * (g0.1 + g5.1 + k0.1 + k5.1) -
-      4 * (g1.1 + g4.1 + k1.1 + k4.1) -
-      4 * (g2.1 + g3.1 + k2.1 + k3.1) +
-      5 * (h0.1 + h5.1) -
-      55 * (h1.1 + h4.1) +
-      20 * (h2.1 + h3.1) -
-      13 * (j0.1 + j5.1) +
-      17 * (j1.1 + j4.1) -
-      13 * (j2.1 + j3.1)
-  have impossible : ∀ x : ℤ, 405 * x ≠ 2160 := by
+      5343 * (a0.1 + a5.1 + o0.1 + o5.1) +
+      891 * (a1.1 + a4.1 + o1.1 + o4.1) -
+      1971 * (a2.1 + a3.1 + o2.1 + o3.1) -
+      1338 * (b0.1 + b5.1 + n0.1 + n5.1) -
+      2292 * (b1.1 + b4.1 + n1.1 + n4.1) +
+      2160 * (b2.1 + b3.1 + n2.1 + n3.1) +
+      106 * (c0.1 + c5.1 + l0.1 + l5.1) -
+      1484 * (c1.1 + c4.1 + l1.1 + l4.1) +
+      1378 * (c2.1 + c3.1 + l2.1 + l3.1) +
+      302 * (d0.1 + d5.1 + i0.1 + i5.1) +
+      938 * (d1.1 + d4.1 + i1.1 + i4.1) -
+      652 * (d2.1 + d3.1 + i2.1 + i3.1) -
+      946 * (e0.1 + e5.1) +
+      2234 * (e1.1 + e4.1) -
+      1582 * (e2.1 + e3.1) -
+      481 * (f0.1 + f5.1 + m0.1 + m5.1) +
+      2063 * (f1.1 + f4.1 + m1.1 + m4.1) -
+      1435 * (f2.1 + f3.1 + m2.1 + m3.1) +
+      718 * (g0.1 + g5.1 + k0.1 + k5.1) +
+      82 * (g1.1 + g4.1 + k1.1 + k4.1) +
+      82 * (g2.1 + g3.1 + k2.1 + k3.1) -
+      702 * (h0.1 + h5.1) -
+      1338 * (h1.1 + h4.1) +
+      570 * (h2.1 + h3.1) -
+      359 * (j0.1 + j5.1) +
+      595 * (j1.1 + j4.1) -
+      677 * (j2.1 + j3.1)
+  have impossible : ∀ x : ℤ, 15582 * x ≠ 83104 := by
     intro x hx
-    have hd : (81 : ℤ) ∣ 2160 :=
-      ⟨5 * x, by linear_combination -hx⟩
+    have hd : (3 : ℤ) ∣ 83104 :=
+      ⟨5194 * x, by linear_combination -hx⟩
     norm_num at hd
   exact impossible _ cert
 
@@ -417,7 +414,7 @@ set_option maxHeartbeats 3000000 in
 theorem anchor_six : A 6 := by
   classical
   intro C hc
-  let e : Fin 6 ≃ Fin 3 × Fin 2 := (@finProdFinEquiv 3 2).symm
+  let e : Fin 6 ≃ Fin 3 × Fin 2 := finProdFinEquiv.symm
   obtain ⟨z, hz⟩ := pair_equations e (perfect_of_H_eq_zero hc)
   let W (π : Equiv.Perm (Fin 6)) := fun j => (e (π j)).1
   let R (a b c d u v : Fin 3) :=
@@ -431,9 +428,7 @@ theorem anchor_six : A 6 := by
   obtain ⟨π, hp⟩ := hr
   have move (i : Fin 5) :
       W (π * step i) = ![a, b, c, d, u, v] ∘ step i :=
-    by
-      funext j
-      exact congrFun hp (step (n := 6) i j)
+    congrArg (fun w : Fin 6 → Fin 3 => w ∘ step i) hp
   have q0 : W (π * step (0 : Fin 5)) = ![b, a, c, d, u, v] := by
     rw [move]
     funext j
