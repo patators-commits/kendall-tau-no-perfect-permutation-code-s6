@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Tactic
 
 @[expose] public section
 
